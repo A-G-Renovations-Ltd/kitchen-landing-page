@@ -53,7 +53,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/kitchen.css?v=22">
+  <link rel="stylesheet" href="css/kitchen.css?v=23">
 
   <!-- TRACKING:START Microsoft Clarity (loads only after analytics consent; marketing@ account) -->
   <script type="text/javascript">
@@ -1025,21 +1025,34 @@
 
   <dialog class="lightbox" id="lightbox" aria-label="Project photos">
     <div class="lb-inner">
-      <img id="lb-img" src="" alt="">
-      <div class="lb-meta"><span id="lb-cap"></span><span id="lb-count"></span></div>
       <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="Close">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="Previous photo">
-        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="Next photo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="lb-stage">
+        <img id="lb-img" src="" alt="">
+        <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="Previous photo">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="Next photo">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="lb-meta"><span id="lb-cap"></span><span id="lb-count"></span></div>
+      <div class="lb-projects" id="lb-projects" hidden>
+        <button type="button" class="lb-proj lb-proj-prev" id="lb-proj-prev">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="lb-proj-text"><span class="lb-proj-label">Previous project</span><span class="lb-proj-name" id="lb-proj-prev-name"></span></span>
+        </button>
+        <button type="button" class="lb-proj lb-proj-next" id="lb-proj-next">
+          <span class="lb-proj-text"><span class="lb-proj-label">Next project</span><span class="lb-proj-name" id="lb-proj-next-name"></span></span>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
     </div>
   </dialog>
 
   <script>
     /* ---------------- configuration ---------------- */
     const AG_WEBHOOK_URL = 'https://hooks.zapier.com/hooks/catch/27822859/4bkdgjs/';
-    /* Google Ads form conversion. Uses the bathroom page's action for now; paste a kitchen action's send_to here if you create one. */
-    const AG_ADS_FORM_CONVERSION = 'AW-17907613995/rTgGCKThs7gcEKuCgttC';
+    /* Google Ads form conversion: "Kitchen LP form submit" (kitchen-only action, Submit lead form goal). */
+    const AG_ADS_FORM_CONVERSION = 'AW-17907613995/v934CNnPlbodEKuCgttC';
     /* true ONLY in the staging repo: nothing is sent and nothing is counted. */
     const AG_STAGING = false;
 
@@ -1546,18 +1559,15 @@
       const count = document.getElementById('lb-count');
       const prev = document.getElementById('lb-prev');
       const next = document.getElementById('lb-next');
-      let set = [], idx = 0, caption = '';
-      function render() {
-        const it = set[idx];
-        if (it.srcset) { img.srcset = it.srcset; img.sizes = '100vw'; } else { img.removeAttribute('srcset'); img.removeAttribute('sizes'); }
-        img.src = it.src;
-        if (set.length > 1) { const nx = set[(idx + 1) % set.length]; const pre = new Image(); if (nx.srcset) { pre.sizes = '100vw'; pre.srcset = nx.srcset; } pre.src = nx.src; }
-        img.alt = caption + (set.length > 1 ? ', photo ' + (idx + 1) + ' of ' + set.length : '');
-        cap.textContent = caption;
-        count.textContent = set.length > 1 ? (idx + 1) + ' of ' + set.length : '';
-        prev.hidden = next.hidden = set.length < 2;
-      }
-      document.querySelectorAll('[data-images], [data-base]').forEach(el => el.addEventListener('click', () => {
+      const projBar = document.getElementById('lb-projects');
+      const projPrev = document.getElementById('lb-proj-prev');
+      const projNext = document.getElementById('lb-proj-next');
+      const projPrevName = document.getElementById('lb-proj-prev-name');
+      const projNextName = document.getElementById('lb-proj-next-name');
+      const projects = Array.from(document.querySelectorAll('.ptile[data-base]'));
+      let set = [], idx = 0, caption = '', source = null;
+
+      function load(el) {
         if (el.dataset.base) {
           set = el.dataset.base.split(',').map(x => x.trim()).filter(Boolean).map(b => ({
             src: b + '-1200.webp', srcset: b + '-800.webp 800w, ' + b + '-1200.webp 1200w, ' + b + '-1600.webp 1600w' }));
@@ -1565,17 +1575,80 @@
           set = el.dataset.images.split(',').map(x => x.trim()).filter(Boolean).map(x => ({ src: x, srcset: '' }));
         }
         caption = el.dataset.caption || '';
-        idx = Number(el.dataset.start || 0); render(); lb.showModal();
+        source = el;
+      }
+      function slideIn(dir) {
+        img.classList.remove('lb-in-next', 'lb-in-prev');
+        if (!dir) return;
+        void img.offsetWidth;
+        img.classList.add(dir > 0 ? 'lb-in-next' : 'lb-in-prev');
+      }
+      function render(dir) {
+        const it = set[idx];
+        if (it.srcset) { img.srcset = it.srcset; img.sizes = '100vw'; } else { img.removeAttribute('srcset'); img.removeAttribute('sizes'); }
+        img.src = it.src;
+        slideIn(dir);
+        if (set.length > 1) { const nx = set[(idx + 1) % set.length]; const pre = new Image(); if (nx.srcset) { pre.sizes = '100vw'; pre.srcset = nx.srcset; } pre.src = nx.src; }
+        img.alt = caption + (set.length > 1 ? ', photo ' + (idx + 1) + ' of ' + set.length : '');
+        cap.textContent = caption;
+        count.textContent = set.length > 1 ? (idx + 1) + ' of ' + set.length : '';
+        prev.hidden = next.hidden = set.length < 2;
+        const p = projects.indexOf(source);
+        const showProjects = p > -1 && projects.length > 1;
+        projBar.hidden = !showProjects;
+        if (showProjects) {
+          const before = projects[(p - 1 + projects.length) % projects.length].dataset.caption || '';
+          const after = projects[(p + 1) % projects.length].dataset.caption || '';
+          projPrevName.textContent = before;
+          projNextName.textContent = after;
+          projPrev.setAttribute('aria-label', 'Previous project: ' + before);
+          projNext.setAttribute('aria-label', 'Next project: ' + after);
+        }
+      }
+      function step(d) {
+        if (set.length < 2) return;
+        idx = (idx + d + set.length) % set.length;
+        render(d);
+      }
+      function switchProject(d) {
+        const p = projects.indexOf(source);
+        if (p < 0) return;
+        load(projects[(p + d + projects.length) % projects.length]);
+        idx = 0; render(d);
+        track('gallery_project_change', { caption: caption });
+      }
+      document.querySelectorAll('[data-images], [data-base]').forEach(el => el.addEventListener('click', () => {
+        load(el);
+        idx = Number(el.dataset.start || 0); render(0);
+        document.documentElement.classList.add('lb-open');
+        lb.showModal();
         track('gallery_open', { caption: caption });
       }));
-      prev.addEventListener('click', () => { idx = (idx - 1 + set.length) % set.length; render(); });
-      next.addEventListener('click', () => { idx = (idx + 1) % set.length; render(); });
+      prev.addEventListener('click', () => step(-1));
+      next.addEventListener('click', () => step(1));
+      projPrev.addEventListener('click', () => switchProject(-1));
+      projNext.addEventListener('click', () => switchProject(1));
       document.getElementById('lb-close').addEventListener('click', () => lb.close());
+      lb.addEventListener('close', () => document.documentElement.classList.remove('lb-open'));
       lb.addEventListener('click', ev => { if (ev.target === lb) lb.close(); });
       lb.addEventListener('keydown', ev => {
-        if (ev.key === 'ArrowLeft' && set.length > 1) prev.click();
-        if (ev.key === 'ArrowRight' && set.length > 1) next.click();
+        if (ev.key === 'ArrowLeft') step(-1);
+        if (ev.key === 'ArrowRight') step(1);
       });
+
+      /* Swipe left or right anywhere on the open gallery to change photo */
+      let sx = 0, sy = 0, swiping = false;
+      lb.addEventListener('touchstart', ev => {
+        if (ev.touches.length !== 1) { swiping = false; return; }
+        sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; swiping = true;
+      }, { passive: true });
+      lb.addEventListener('touchend', ev => {
+        if (!swiping) return;
+        swiping = false;
+        const t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) step(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      lb.addEventListener('touchcancel', () => { swiping = false; }, { passive: true });
     })();
 
     /* ---------------- mobile booking bar ---------------- */
