@@ -52,7 +52,7 @@ No build step: plain HTML and one CSS file. Edit, then push.
 2. **Confirmed with Andrius (Nov 2026):** kitchen fitters are in-house; the 10-15% matching-service line applies
    to kitchens; no response-time promise anywhere; no standard duration in the timeline FAQ. The included scope
    and the four popular additions follow the October brand catalogue. Homes are the main market.
-3. **Review figures checked live that day**: Google 5.0 from 60 and Trustpilot 4.7 from 48 (hero trust row and
+3. **Review figures checked live that day**: Google 5.0 from 64 and Trustpilot 4.8 from 53, checked 9 December 2026 (hero trust row and
    reviews section).
 4. **Photo rights and permission:** the reviewers (Kimberly Dennis, Stevie Downard, Helen) have agreed to their
    photos being used; A&G has the right to use the professionally shot Ealing, Islington and FAQ photos (the FAQ
